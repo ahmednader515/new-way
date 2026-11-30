@@ -72,6 +72,7 @@ export default async function EditCoursePage({ params }: Props) {
     lessons: data.lessons.map((l) => {
       const row = l as Record<string, unknown>;
       return {
+        id: String(row.id),
         title: String(row.title ?? ""),
         videoUrl: String(row.videoUrl ?? row.video_url ?? ""),
         content: String(row.content ?? ""),
@@ -91,6 +92,7 @@ export default async function EditCoursePage({ params }: Props) {
             : null;
       const questions = (row.questions ?? []) as Array<Record<string, unknown>>;
       return {
+        id: String(row.id),
         title: String(row.title ?? ""),
         timeLimitMinutes: timeLimitMinutes != null && Number.isFinite(timeLimitMinutes) && timeLimitMinutes >= 1 ? timeLimitMinutes : null,
         questions: questions.map((qt) => ({

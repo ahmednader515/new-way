@@ -102,8 +102,8 @@ export async function DELETE(request: NextRequest) {
     }
   }
   try {
-    await deleteActivationCodes(ids);
-    return NextResponse.json({ success: true, deleted: ids.length });
+    const deleted = await deleteActivationCodes(ids);
+    return NextResponse.json({ success: true, deleted, skipped: ids.length - deleted });
   } catch (error) {
     console.error("Dashboard codes DELETE:", error);
     return NextResponse.json({ error: "فشل حذف الأكواد" }, { status: 500 });

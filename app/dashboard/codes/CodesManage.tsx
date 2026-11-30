@@ -78,8 +78,8 @@ export function CodesManage({ courseOptions }: { courseOptions: { id: string; ti
   }, [codes, searchCode]);
 
   function toggleSelectAll() {
-    if (selectedIds.size === filteredCodes.length) setSelectedIds(new Set());
-    else setSelectedIds(new Set(filteredCodes.map((c) => c.id)));
+    if (filteredCodes.filter((c) => !c.usedAt).every((c) => selectedIds.has(c.id))) setSelectedIds(new Set());
+    else setSelectedIds(new Set(filteredCodes.filter((c) => !c.usedAt).map((c) => c.id)));
   }
 
   function load() {
@@ -275,7 +275,7 @@ export function CodesManage({ courseOptions }: { courseOptions: { id: string; ti
   }
 
   const unusedCodes = filteredCodes.filter((c) => !c.usedAt);
-  const selectedForBulkDelete = selectedIds.size > 0 ? Array.from(selectedIds) : [];
+  const selectedForBulkDelete = unusedCodes.filter((c) => selectedIds.has(c.id)).map((c) => c.id);
 
   if (loading) {
     return (
@@ -535,7 +535,7 @@ export function CodesManage({ courseOptions }: { courseOptions: { id: string; ti
                   <th className="p-2">
                     <input
                       type="checkbox"
-                      checked={filteredCodes.length > 0 && selectedIds.size === filteredCodes.length}
+                      checked={unusedCodes.length > 0 && unusedCodes.every((c) => selectedIds.has(c.id))}
                       onChange={toggleSelectAll}
                       className="rounded border-[var(--color-border)]"
                     />
@@ -555,6 +555,7 @@ export function CodesManage({ courseOptions }: { courseOptions: { id: string; ti
                     <td className="p-2">
                       <input
                         type="checkbox"
+                        disabled={!!row.usedAt}
                         checked={selectedIds.has(row.id)}
                         onChange={() => toggleSelect(row.id)}
                         className="rounded border-[var(--color-border)]"
@@ -586,7 +587,7 @@ export function CodesManage({ courseOptions }: { courseOptions: { id: string; ti
                       <button
                         type="button"
                         onClick={() => handleDelete(row.id)}
-                        disabled={deletingIds.has(row.id)}
+                        disabled={!!row.usedAt || deletingIds.has(row.id)}
                         className={
                           confirmDeleteIds.has(row.id)
                             ? "font-medium text-red-600 hover:underline"

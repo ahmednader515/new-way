@@ -7,16 +7,16 @@ import { CourseFormSaveOverlay } from "../../CourseFormSaveOverlay";
 import { ImageAttachField } from "@/components/ImageAttachField";
 
 type CategoryOption = { id: string; name: string; nameAr?: string | null };
-type LessonRow = { title: string; videoUrl: string; content: string; pdfUrl: string; acceptsHomework: boolean; homeworkImageUrl: string };
+type LessonRow = { id?: string; title: string; videoUrl: string; content: string; pdfUrl: string; acceptsHomework: boolean; homeworkImageUrl: string };
 type QuestionOptionRow = { text: string; isCorrect: boolean };
 type QuestionRow = { type: "MULTIPLE_CHOICE" | "TRUE_FALSE"; questionText: string; questionImageUrl: string; options: QuestionOptionRow[] };
-type QuizRow = { title: string; timeLimitMinutes: string; questions: QuestionRow[] };
+type QuizRow = { id?: string; title: string; timeLimitMinutes: string; questions: QuestionRow[] };
 
 export type ContentOrderEntry = { type: "lesson"; index: number } | { type: "quiz"; index: number };
 
 /** API payloads may include legacy ESSAY questions. */
 type InitialQuestionRow = { type: "MULTIPLE_CHOICE" | "ESSAY" | "TRUE_FALSE"; questionText: string; questionImageUrl?: string; options?: QuestionOptionRow[] };
-type InitialQuizRow = { title: string; timeLimitMinutes?: number | null; questions: InitialQuestionRow[] };
+type InitialQuizRow = { id?: string; title: string; timeLimitMinutes?: number | null; questions: InitialQuestionRow[] };
 
 type InitialData = {
   id: string;
@@ -118,6 +118,7 @@ export function EditCourseForm({ courseId, initialData }: { courseId: string; in
   const [quizzes, setQuizzes] = useState<QuizRow[]>(
     initialData.quizzes.length > 0
       ? initialData.quizzes.map((q) => ({
+          id: q.id,
           title: q.title,
           timeLimitMinutes: q.timeLimitMinutes != null ? String(q.timeLimitMinutes) : "",
           questions: q.questions.length > 0
@@ -274,6 +275,7 @@ export function EditCourseForm({ courseId, initialData }: { courseId: string; in
       .filter((q) => q.title.trim())
       .filter((q) => q.questions.some(questionHasBody) && q.questions.filter(questionHasBody).length > 0)
       .map((q) => ({
+        id: q.id,
         title: q.title.trim(),
         timeLimitMinutes: (() => {
           const n = parseInt(q.timeLimitMinutes, 10);
@@ -309,6 +311,7 @@ export function EditCourseForm({ courseId, initialData }: { courseId: string; in
       );
 
     const payload = {
+      contentIdentityVersion: 1,
       titleAr: form.titleAr.trim(),
       titleEn: form.titleEn.trim(),
       descriptionAr: form.descriptionAr.trim(),
@@ -323,6 +326,7 @@ export function EditCourseForm({ courseId, initialData }: { courseId: string; in
         ? { categoryNameAr: form.categoryNameAr.trim(), categoryNameEn: form.categoryNameEn.trim() }
         : form.categoryId ? { categoryId: form.categoryId } : { categoryId: null }),
       lessons: validLessons.map((l) => ({
+        id: l.id,
         title: l.title.trim(),
         videoUrl: l.videoUrl.trim() || undefined,
         content: l.content.trim() || undefined,
